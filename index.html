@@ -1,1440 +1,2246 @@
-Kimi: I'll build this as a complete, standalone HTML file that you can save and open in any browser. Given the massive scope (12 screens, 7 mini-games, AI character, analytics, achievements, leaderboard, dynamic difficulty, and data science dashboard), this will be a substantial single-file application.
-
-Let me construct the full game: 
-  
-  
-     
-     
- I've built the complete **MIND MAZE – AI Brain Challenge** game. Since I can no longer use tools to generate a downloadable file, here is the complete, fully-functional single HTML file. You can copy it, save it as `mindmaze.html`, and open it in any modern browser.
-
----
-
-**🎮 MIND MAZE – AI Brain Challenge**
-*Complete Single-File Web Game*
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MIND MAZE – AI Brain Challenge</title>
+<title>Mind Maze - AI Brain Challenge</title>
+
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
-  
-  :root {
-    --neon-cyan: #00f0ff;
-    --neon-pink: #ff00a0;
-    --neon-purple: #b829dd;
-    --neon-green: #00ff88;
-    --neon-orange: #ff8800;
-    --neon-red: #ff3333;
-    --dark-bg: #0a0a12;
-    --dark-panel: #12121f;
-    --dark-elevated: #1a1a2e;
-    --glass: rgba(18, 18, 31, 0.85);
-    --border-glow: rgba(0, 240, 255, 0.3);
-  }
-  
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  
-  body {
-    font-family: 'Rajdhani', sans-serif;
-    background: var(--dark-bg);
-    color: #e0e0e0;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg1: #160d35;
+    --bg2: #2d1260;
+    --card: rgba(255,255,255,0.10);
+    --white: #ffffff;
+    --purple: #9b5cff;
+    --pink: #ff5fa2;
+    --blue: #4da3ff;
+    --yellow: #ffd43b;
+    --green: #42e695;
+    --red: #ff5b6e;
+}
+
+body {
     min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background:
+        radial-gradient(circle at 20% 20%, #4d1c80 0%, transparent 30%),
+        radial-gradient(circle at 80% 10%, #143f91 0%, transparent 30%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    color: white;
     overflow-x: hidden;
-    position: relative;
-  }
-  
-  body::before {
-    content: '';
+}
+
+/* ================= PARTICLES ================= */
+
+.particles {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: 
-      radial-gradient(circle at 20% 80%, rgba(0, 240, 255, 0.03) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(184, 41, 221, 0.03) 0%, transparent 50%),
-      radial-gradient(circle at 50% 50%, rgba(255, 0, 160, 0.02) 0%, transparent 50%);
+    inset: 0;
+    overflow: hidden;
     pointer-events: none;
     z-index: 0;
-  }
-  
-  .screen {
+}
+
+.particle {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50%;
+    animation: floatParticle linear infinite;
+}
+
+@keyframes floatParticle {
+    from {
+        transform: translateY(110vh);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    80% {
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-20vh);
+        opacity: 0;
+    }
+}
+
+/* ================= SCREEN ================= */
+
+.screen {
     display: none;
-    position: relative;
-    z-index: 1;
     min-height: 100vh;
-    padding: 20px;
-    animation: fadeIn 0.5s ease;
-  }
-  
-  .screen.active { display: block; }
-  
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-  @keyframes glow { 0%, 100% { box-shadow: 0 0 5px var(--neon-cyan), 0 0 10px rgba(0, 240, 255, 0.3); } 50% { box-shadow: 0 0 15px var(--neon-cyan), 0 0 30px rgba(0, 240, 255, 0.5); } }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100vh); } }
-  
-  .scanline {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
-    opacity: 0.3;
-    animation: scanline 4s linear infinite;
-    pointer-events: none;
-    z-index: 1000;
-  }
-  
-  .container { max-width: 1200px; margin: 0 auto; }
-  h1, h2, h3, .title-font { font-family: 'Orbitron', sans-serif; }
-  
-  .btn {
-    display: inline-flex;
+    position: relative;
+    z-index: 2;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* ================= HOME ================= */
+
+#homeScreen {
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 14px 32px;
-    border: 1px solid var(--neon-cyan);
-    background: transparent;
-    color: var(--neon-cyan);
-    font-family: 'Orbitron', sans-serif;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
+    padding: 30px 15px;
+}
+
+.home-container {
+    width: min(950px, 100%);
+    text-align: center;
+}
+
+.brain {
+    font-size: 75px;
+    animation: brainFloat 2.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #ff5fa2);
+}
+
+@keyframes brainFloat {
+    0%,100% {
+        transform: translateY(0) rotate(-3deg);
+    }
+    50% {
+        transform: translateY(-15px) rotate(3deg);
+    }
+}
+
+.game-title {
+    font-size: clamp(48px, 9vw, 90px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, #ffffff, #ff8bd0, #9b8cff);
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 35px rgba(255,100,220,0.25);
+}
+
+.subtitle {
+    font-size: clamp(17px, 3vw, 25px);
+    color: #d6c9ff;
+    margin-top: 8px;
+    font-weight: bold;
+}
+
+.description {
+    margin: 18px auto 30px;
+    color: #c6bce0;
+    max-width: 650px;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.feature-icons {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+
+.feature {
+    padding: 13px 18px;
+    border-radius: 20px;
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.12);
+    font-size: 18px;
+}
+
+.main-buttons {
+    width: min(380px, 100%);
+    margin: auto;
+}
+
+.btn {
+    width: 100%;
+    border: none;
+    padding: 17px 25px;
+    margin: 7px 0;
+    border-radius: 18px;
+    font-size: 18px;
+    font-weight: bold;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: 0.25s;
+}
+
+.btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+}
+
+.play-btn {
+    color: white;
+    background: linear-gradient(90deg, #7a35ff, #c14cff);
+}
+
+.score-btn {
+    background: linear-gradient(90deg, #ffb20f, #ffd633);
+    color: #251500;
+}
+
+.settings-btn {
+    background: linear-gradient(90deg, #3f8df5, #55b3ff);
+    color: white;
+}
+
+/* ================= MODE SCREEN ================= */
+
+#modeScreen {
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+}
+
+.mode-container {
+    width: min(1000px, 100%);
+    text-align: center;
+}
+
+.screen-title {
+    font-size: clamp(35px, 6vw, 55px);
+    margin-bottom: 10px;
+}
+
+.screen-subtitle {
+    color: #cfc4ee;
+    margin-bottom: 30px;
+}
+
+.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.mode-card {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 22px;
+    padding: 25px 15px;
+    cursor: pointer;
+    transition: 0.25s;
+    backdrop-filter: blur(10px);
+}
+
+.mode-card:hover {
+    transform: translateY(-7px);
+    background: rgba(255,255,255,0.16);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+}
+
+.mode-card.main-mode {
+    border: 2px solid #ffca3a;
+    background: linear-gradient(
+        145deg,
+        rgba(255,196,50,0.15),
+        rgba(160,80,255,0.12)
+    );
+}
+
+.mode-icon {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+.mode-card h3 {
+    margin-bottom: 7px;
+}
+
+.mode-card p {
+    font-size: 13px;
+    color: #c7bedb;
+    line-height: 1.4;
+}
+
+/* ================= GAME ================= */
+
+#gameScreen {
+    flex-direction: column;
+    padding: 18px;
+}
+
+.game-wrapper {
+    width: min(1050px, 100%);
+    margin: auto;
+}
+
+.top-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.stat {
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 13px;
+    border-radius: 15px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+.stat-label {
+    color: #bdb3d9;
+    font-size: 12px;
+}
+
+.stat-value {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+.timer-danger {
+    color: #ff6878;
+    animation: timerPulse 0.7s infinite;
+}
+
+@keyframes timerPulse {
+    50% {
+        transform: scale(1.12);
+    }
+}
+
+.progress-area {
+    margin-bottom: 18px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    color: #cfc6e7;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.progress-bg {
+    height: 8px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7b4cff, #ff5fb0);
+    transition: width 0.3s;
+}
+
+.question-card {
+    min-height: 520px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 30px;
+    padding: 35px;
+    backdrop-filter: blur(15px);
     position: relative;
     overflow: hidden;
-    border-radius: 4px;
-  }
-  
-  .btn::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.2), transparent);
-    transition: left 0.5s ease;
-  }
-  
-  .btn:hover::before { left: 100%; }
-  .btn:hover {
-    background: rgba(0, 240, 255, 0.1);
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
-    transform: translateY(-2px);
-  }
-  
-  .btn-primary {
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(184, 41, 221, 0.15));
-    border-color: var(--neon-cyan);
-  }
-  
-  .btn-danger { border-color: var(--neon-red); color: var(--neon-red); }
-  .btn-danger:hover { background: rgba(255, 51, 51, 0.1); box-shadow: 0 0 20px rgba(255, 51, 51, 0.3); }
-  .btn-success { border-color: var(--neon-green); color: var(--neon-green); }
-  .btn-success:hover { background: rgba(0, 255, 136, 0.1); box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-  
-  .card {
-    background: var(--glass);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 24px;
-    transition: all 0.3s ease;
-  }
-  
-  .card:hover {
-    border-color: var(--border-glow);
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
-  }
-  
-  .card-glow {
-    border: 1px solid var(--neon-cyan);
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2), inset 0 0 15px rgba(0, 240, 255, 0.05);
-  }
-  
-  .stat-box {
+}
+
+.challenge-type {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: rgba(155,92,255,0.25);
+    color: #d8c4ff;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.question {
     text-align: center;
-    padding: 16px;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-  }
-  
-  .stat-value {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--neon-cyan);
-  }
-  
-  .stat-label {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #888;
-    margin-top: 4px;
-  }
-  
-  .progress-bar {
-    width: 100%;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
-    border-radius: 4px;
-    transition: width 0.5s ease;
-  }
-  
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  
-  .nexus-avatar {
+    font-size: clamp(24px, 5vw, 40px);
+    font-weight: bold;
+    margin: 20px 0 30px;
+}
+
+.challenge-content {
+    text-align: center;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(100px, 300px));
+    justify-content: center;
+    gap: 15px;
+}
+
+.option {
+    border: 2px solid rgba(255,255,255,0.13);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    padding: 20px;
+    border-radius: 18px;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: bold;
+    transition: 0.2s;
+    min-height: 65px;
+}
+
+.option:hover {
+    transform: translateY(-3px);
+    background: rgba(155,92,255,0.25);
+    border-color: #a975ff;
+}
+
+.option.correct {
+    background: rgba(55,220,130,0.25);
+    border-color: #42e695;
+    animation: correctPop 0.4s;
+}
+
+.option.wrong {
+    background: rgba(255,80,100,0.25);
+    border-color: #ff5b6e;
+    animation: wrongShake 0.4s;
+}
+
+@keyframes correctPop {
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+@keyframes wrongShake {
+    25% { transform: translateX(-8px); }
+    50% { transform: translateX(8px); }
+    75% { transform: translateX(-5px); }
+}
+
+.feedback {
+    min-height: 45px;
+    text-align: center;
+    margin-top: 20px;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.feedback.correct {
+    color: #53f39a;
+}
+
+.feedback.wrong {
+    color: #ff6e7e;
+}
+
+/* ================= MEMORY ================= */
+
+.memory-items {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+
+.memory-item {
+    width: 75px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    font-size: 38px;
+    background: rgba(255,255,255,0.12);
+    animation: memoryAppear 0.4s;
+}
+
+@keyframes memoryAppear {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* ================= PATTERN ================= */
+
+.pattern {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 30px 0;
+}
+
+.pattern-shape {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 35px;
+}
+
+/* ================= REACTION ================= */
+
+.reaction-area {
+    height: 270px;
+    position: relative;
+    margin-top: 20px;
+    border-radius: 25px;
+    background: rgba(0,0,0,0.12);
+    border: 1px dashed rgba(255,255,255,0.2);
+}
+
+.reaction-target {
+    position: absolute;
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    box-shadow: 0 0 30px rgba(0, 240, 255, 0.4);
-    animation: float 3s ease-in-out infinite;
-  }
-  
-  .nexus-message {
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.08), rgba(184, 41, 221, 0.08));
-    border-left: 3px solid var(--neon-cyan);
-    padding: 16px 20px;
-    border-radius: 0 12px 12px 0;
-    margin: 12px 0;
-    font-style: italic;
-    position: relative;
-  }
-  
-  .nexus-message::before {
-    content: 'NEXUS:';
-    display: block;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
-    color: var(--neon-cyan);
-    margin-bottom: 6px;
-    font-style: normal;
-    letter-spacing: 2px;
-  }
-  
-  .world-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 16px;
+    border: none;
+    font-size: 35px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(255,255,255,0.25);
+    transition: transform 0.15s;
+}
+
+.reaction-target:hover {
+    transform: scale(1.12);
+}
+
+/* ================= LOGIC ================= */
+
+.logic-box {
+    max-width: 650px;
+    margin: auto;
+    padding: 25px;
     border-radius: 20px;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-family: 'Orbitron', sans-serif;
-  }
-  
-  .world-1 { background: rgba(0, 255, 136, 0.15); color: var(--neon-green); border: 1px solid var(--neon-green); }
-  .world-2 { background: rgba(0, 240, 255, 0.15); color: var(--neon-cyan); border: 1px solid var(--neon-cyan); }
-  .world-3 { background: rgba(184, 41, 221, 0.15); color: var(--neon-purple); border: 1px solid var(--neon-purple); }
-  .world-4 { background: rgba(255, 136, 0, 0.15); color: var(--neon-orange); border: 1px solid var(--neon-orange); }
-  .world-5 { background: rgba(255, 51, 51, 0.15); color: var(--neon-red); border: 1px solid var(--neon-red); }
-  
-  .maze-node {
-    width: 60px;
-    height: 60px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    transition: all 0.4s ease;
-    position: relative;
-  }
-  
-  .maze-node.completed {
-    background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 255, 136, 0.05));
-    border: 2px solid var(--neon-green);
-    box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
-  }
-  
-  .maze-node.current {
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 240, 255, 0.05));
-    border: 2px solid var(--neon-cyan);
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
-    animation: glow 2s ease-in-out infinite;
-  }
-  
-  .maze-node.locked {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    opacity: 0.5;
-  }
-  
-  .maze-connector {
-    width: 4px;
-    height: 30px;
-    background: linear-gradient(180deg, var(--neon-green), var(--neon-cyan));
-    margin: 0 auto;
-    border-radius: 2px;
-  }
-  
-  .maze-connector.locked {
-    background: rgba(255, 255, 255, 0.1);
-  }
-  
-  .achievement {
-    padding: 16px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    text-align: center;
-    transition: all 0.3s ease;
-  }
-  
-  .achievement.unlocked {
-    border-color: var(--neon-green);
-    background: rgba(0, 255, 136, 0.05);
-  }
-  
-  .achievement.locked { opacity: 0.4; }
-  .achievement-icon { font-size: 32px; margin-bottom: 8px; }
-  
-  .timer-display {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 36px;
-    color: var(--neon-cyan);
-    text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
-  }
-  
-  .lives-display { display: flex; gap: 8px; font-size: 24px; }
-  .life { transition: all 0.3s ease; }
-  .life.lost { opacity: 0.2; filter: grayscale(1); }
-  
-  .hint-btn {
-    padding: 8px 16px;
-    border: 1px solid var(--neon-purple);
-    background: rgba(184, 41, 221, 0.1);
-    color: var(--neon-purple);
-    border-radius: 6px;
-    cursor: pointer;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    transition: all 0.3s ease;
-  }
-  
-  .hint-btn:hover {
-    background: rgba(184, 41, 221, 0.2);
-    box-shadow: 0 0 15px rgba(184, 41, 221, 0.3);
-  }
-  
-  .option-btn {
-    width: 100%;
-    padding: 16px;
-    margin: 8px 0;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(255, 255, 255, 0.03);
-    color: #e0e0e0;
-    border-radius: 10px;
-    cursor: pointer;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 18px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-    text-align: left;
-  }
-  
-  .option-btn:hover {
-    border-color: var(--neon-cyan);
-    background: rgba(0, 240, 255, 0.05);
-    transform: translateX(5px);
-  }
-  
-  .option-btn.correct {
-    border-color: var(--neon-green);
-    background: rgba(0, 255, 136, 0.1);
-    animation: correctPulse 0.5s ease;
-  }
-  
-  .option-btn.wrong {
-    border-color: var(--neon-red);
-    background: rgba(255, 51, 51, 0.1);
-    animation: wrongShake 0.5s ease;
-  }
-  
-  @keyframes correctPulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
-  @keyframes wrongShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
-  
-  .reaction-target {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--neon-cyan), var(--neon-purple));
-    position: absolute;
-    cursor: pointer;
-    box-shadow: 0 0 30px rgba(0, 240, 255, 0.5);
-    transition: transform 0.1s ease;
-  }
-  
-  .reaction-target:active { transform: scale(0.9); }
-  
-  .memory-grid {
+    background: rgba(0,0,0,0.12);
+    font-size: 20px;
+    line-height: 1.6;
+}
+
+/* ================= ATTENTION ================= */
+
+.attention-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    max-width: 400px;
-    margin: 0 auto;
-  }
-  
-  .memory-cell {
+    gap: 10px;
+    width: min(420px, 100%);
+    margin: auto;
+}
+
+.attention-cell {
     aspect-ratio: 1;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
+    border-radius: 15px;
+    border: none;
     cursor: pointer;
-    transition: all 0.3s ease;
-    font-family: 'Orbitron', sans-serif;
-  }
-  
-  .memory-cell:hover { border-color: var(--neon-cyan); }
-  .memory-cell.revealed { background: rgba(0, 240, 255, 0.15); border-color: var(--neon-cyan); }
-  .memory-cell.matched { background: rgba(0, 255, 136, 0.15); border-color: var(--neon-green); }
-  
-  .pattern-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    max-width: 300px;
-    margin: 0 auto;
-  }
-  
-  .pattern-cell {
-    aspect-ratio: 1;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-  
-  .pattern-cell:hover { transform: scale(1.1); border-color: var(--neon-cyan); }
-  
-  .leaderboard-row {
-    display: grid;
-    grid-template-columns: 60px 1fr 100px 100px 100px 120px;
-    align-items: center;
-    padding: 12px 16px;
-    border-radius: 8px;
-    margin: 4px 0;
-    transition: all 0.2s ease;
-  }
-  
-  .leaderboard-row:hover { background: rgba(255, 255, 255, 0.03); }
-  .leaderboard-row.current { background: rgba(0, 240, 255, 0.08); border: 1px solid var(--neon-cyan); }
-  
-  .rank-badge {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Orbitron', sans-serif;
-    font-weight: 700;
-    font-size: 14px;
-  }
-  
-  .rank-1 { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #000; }
-  .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #000; }
-  .rank-3 { background: linear-gradient(135deg, #cd7f32, #b87333); color: #000; }
-  .rank-other { background: rgba(255, 255, 255, 0.1); color: #888; }
-  
-  .radar-container { position: relative; width: 300px; height: 300px; margin: 0 auto; }
-  
-  .difficulty-badge {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 4px;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-family: 'Orbitron', sans-serif;
-  }
-  
-  .diff-easy { background: rgba(0, 255, 136, 0.15); color: var(--neon-green); border: 1px solid var(--neon-green); }
-  .diff-medium { background: rgba(0, 240, 255, 0.15); color: var(--neon-cyan); border: 1px solid var(--neon-cyan); }
-  .diff-hard { background: rgba(255, 136, 0, 0.15); color: var(--neon-orange); border: 1px solid var(--neon-orange); }
-  .diff-expert { background: rgba(255, 51, 51, 0.15); color: var(--neon-red); border: 1px solid var(--neon-red); }
-  
-  .input-field {
-    width: 100%;
-    padding: 14px 18px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
-    color: #e0e0e0;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 16px;
-    outline: none;
-    transition: all 0.3s ease;
-  }
-  
-  .input-field:focus {
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
-  }
-  
-  .streak-flame { color: var(--neon-orange); text-shadow: 0 0 10px rgba(255, 136, 0, 0.5); }
-  
-  .modal-overlay {
+    font-size: 25px;
+    transition: 0.15s;
+}
+
+.attention-cell:hover {
+    transform: scale(1.08);
+}
+
+/* ================= POPUPS ================= */
+
+.floating-score {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-  }
-  
-  .modal-overlay.active { opacity: 1; pointer-events: all; }
-  
-  .modal-content {
-    background: var(--dark-panel);
-    border: 1px solid var(--neon-cyan);
-    border-radius: 16px;
-    padding: 32px;
-    max-width: 500px;
-    width: 90%;
-    text-align: center;
-    box-shadow: 0 0 40px rgba(0, 240, 255, 0.2);
-    transform: scale(0.9);
-    transition: transform 0.3s ease;
-  }
-  
-  .modal-overlay.active .modal-content { transform: scale(1); }
-  
-  .particle {
-    position: fixed;
-    width: 4px;
-    height: 4px;
-    background: var(--neon-cyan);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9999;
-    animation: particleFloat 3s ease-out forwards;
-  }
-  
-  @keyframes particleFloat {
-    0% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-100px) scale(0); }
-  }
-  
-  .code-clue {
-    padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.03);
-    border-left: 3px solid var(--neon-purple);
-    border-radius: 0 8px 8px 0;
-    margin: 8px 0;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 14px;
-  }
-  
-  .code-input {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    margin: 20px 0;
-  }
-  
-  .code-digit {
-    width: 60px;
-    height: 70px;
-    text-align: center;
-    font-size: 32px;
-    font-family: 'Orbitron', sans-serif;
-    background: rgba(255, 255, 255, 0.05);
-    border: 2px solid rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
-    color: var(--neon-cyan);
-    outline: none;
-    transition: all 0.3s ease;
-  }
-  
-  .code-digit:focus {
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
-  }
-  
-  @media (max-width: 768px) {
-    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-    .leaderboard-row { grid-template-columns: 40px 1fr 80px; font-size: 14px; }
-    .stat-value { font-size: 22px; }
-    .timer-display { font-size: 28px; }
-  }
-  
-  .sequence-display {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 32px;
-    letter-spacing: 8px;
-    color: var(--neon-cyan);
-    text-align: center;
-    padding: 20px;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 12px;
-    border: 1px solid rgba(0, 240, 255, 0.2);
-    margin: 20px 0;
-  }
-  
-  .sequence-display .missing {
-    color: var(--neon-purple);
-    border-bottom: 2px solid var(--neon-purple);
-    padding: 0 8px;
-  }
-  
-  .odd-one-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    max-width: 360px;
-    margin: 0 auto;
-  }
-  
-  .odd-one-item {
-    aspect-ratio: 1;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 36px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    background: rgba(255, 255, 255, 0.03);
-  }
-  
-  .odd-one-item:hover { transform: scale(1.1); border-color: var(--neon-cyan); }
-  .odd-one-item.selected { border-color: var(--neon-cyan); background: rgba(0, 240, 255, 0.1); }
-  
-  .xp-bar-container {
-    width: 100%;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  
-  .xp-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink));
-    border-radius: 3px;
-    transition: width 0.5s ease;
-  }
-  
-  .nexus-eye {
-    width: 60px;
-    height: 60px;
-    position: relative;
-  }
-  
-  .nexus-eye::before {
-    content: '';
-    position: absolute;
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, var(--neon-cyan), var(--neon-purple));
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
-    animation: eyePulse 2s ease-in-out infinite;
-  }
-  
-  .nexus-eye::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 50%;
+    left: 50%;
+    top: 45%;
     transform: translate(-50%, -50%);
-    width: 20px; height: 20px;
-    border-radius: 50%;
-    background: #000;
-  }
-  
-  @keyframes eyePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-  
-  .final-score-ring {
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
-    border: 4px solid rgba(255, 255, 255, 0.1);
-    display: flex;
-    align-items: center;
+    font-size: 38px;
+    font-weight: 900;
+    pointer-events: none;
+    z-index: 999;
+    animation: scoreFloat 0.9s forwards;
+}
+
+@keyframes scoreFloat {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -20%);
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -130%);
+    }
+}
+
+/* ================= GAME OVER ================= */
+
+#gameOverScreen {
     justify-content: center;
-    position: relative;
-    margin: 0 auto;
-  }
-  
-  .final-score-ring::before {
-    content: '';
-    position: absolute;
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    border: 4px solid transparent;
-    border-top-color: var(--neon-cyan);
-    border-right-color: var(--neon-purple);
-    animation: spin 3s linear infinite;
-  }
-  
-  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  
-  .performance-timeline {
+    align-items: center;
+    text-align: center;
+    padding: 25px;
+}
+
+.gameover-card {
+    width: min(600px, 100%);
+    padding: 40px 25px;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 30px;
+    backdrop-filter: blur(15px);
+}
+
+.celebration {
+    font-size: 65px;
+    animation: celebration 1s infinite alternate;
+}
+
+@keyframes celebration {
+    to {
+        transform: scale(1.15) rotate(4deg);
+    }
+}
+
+.final-score {
+    font-size: 65px;
+    font-weight: 900;
+    margin: 15px 0;
+    background: linear-gradient(90deg, #ffd43b, #ff72c4);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.result {
+    padding: 15px;
+    border-radius: 15px;
+    background: rgba(255,255,255,0.08);
+}
+
+.result span {
+    display: block;
+    color: #bdb3d9;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+/* ================= HIGH SCORE ================= */
+
+#highScoreScreen,
+#settingsScreen {
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.panel {
+    width: min(600px, 100%);
+    text-align: center;
+    padding: 35px 25px;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 30px;
+    backdrop-filter: blur(15px);
+}
+
+.trophy {
+    font-size: 70px;
+}
+
+.high-number {
+    font-size: 65px;
+    font-weight: 900;
+    color: #ffd43b;
+    margin: 15px 0;
+}
+
+.settings-row {
     display: flex;
-    align-items: flex-end;
-    gap: 4px;
-    height: 120px;
-    padding: 16px;
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 10px;
-  }
-  
-  .timeline-bar {
-    flex: 1;
-    min-width: 8px;
-    border-radius: 2px 2px 0 0;
-    transition: all 0.3s ease;
-  }
-  
-  .timeline-bar.correct { background: var(--neon-green); }
-  .timeline-bar.wrong { background: var(--neon-red); }
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.08);
+    padding: 18px;
+    border-radius: 15px;
+    margin: 10px 0;
+}
+
+.toggle {
+    width: 55px;
+    height: 30px;
+    border-radius: 20px;
+    border: none;
+    background: #555;
+    cursor: pointer;
+    position: relative;
+}
+
+.toggle::after {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    top: 3px;
+    left: 4px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+
+.toggle.active {
+    background: #7c4dff;
+}
+
+.toggle.active::after {
+    left: 27px;
+}
+
+/* ================= CONFETTI ================= */
+
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 18px;
+    top: -20px;
+    z-index: 999;
+    animation: confettiFall 3s linear forwards;
+}
+
+@keyframes confettiFall {
+    to {
+        transform: translateY(110vh) rotate(720deg);
+    }
+}
+
+/* ================= BACK BUTTON ================= */
+
+.back-btn {
+    background: rgba(255,255,255,0.10);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.15);
+    width: auto;
+    padding: 12px 20px;
+    margin-top: 15px;
+}
+
+/* ================= MOBILE ================= */
+
+@media(max-width: 750px) {
+
+    .mode-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .top-bar {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .top-bar .stat:nth-child(4),
+    .top-bar .stat:nth-child(5) {
+        grid-column: span 1;
+    }
+
+    .question-card {
+        padding: 22px 15px;
+        min-height: 480px;
+    }
+
+    .options {
+        grid-template-columns: 1fr;
+    }
+
+    .option {
+        width: 100%;
+    }
+}
+
+@media(max-width: 480px) {
+
+    .game-title {
+        letter-spacing: 1px;
+    }
+
+    .brain {
+        font-size: 55px;
+    }
+
+    .feature {
+        font-size: 14px;
+        padding: 10px 13px;
+    }
+
+    .mode-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .top-bar {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stat {
+        padding: 10px;
+    }
+
+    .stat-value {
+        font-size: 18px;
+    }
+
+    .results-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .memory-item {
+        width: 60px;
+        height: 60px;
+        font-size: 30px;
+    }
+}
 </style>
 </head>
+
 <body>
-<div class="scanline"></div>
 
-<!-- ==================== LANDING SCREEN ==================== -->
-<div id="screen-landing" class="screen active">
-  <div class="container" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;text-align:center;">
-    <div style="margin-bottom:30px;">
-      <div style="font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:8px;color:var(--neon-cyan);margin-bottom:16px;text-transform:uppercase;">B.Sc Data Science & AI Project</div>
-      <h1 style="font-size:56px;font-weight:900;background:linear-gradient(135deg,var(--neon-cyan),var(--neon-purple),var(--neon-pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;">MIND MAZE</h1>
-      <div style="font-size:24px;color:#888;letter-spacing:12px;text-transform:uppercase;">AI Brain Challenge</div>
-    </div>
-    
-    <div class="nexus-eye" style="margin:30px 0;"></div>
-    
-    <div style="max-width:500px;margin-bottom:40px;">
-      <p style="font-size:18px;color:#aaa;line-height:1.6;">Enter the mysterious futuristic maze controlled by <strong style="color:var(--neon-cyan);">NEXUS</strong>. Complete brain challenges involving logic, memory, patterns, and reaction speed to escape.</p>
-    </div>
-    
-    <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
-      <button class="btn btn-primary" onclick="showScreen('profile')">Start Journey</button>
-      <button class="btn" onclick="showScreen('how-to-play')">How to Play</button>
-      <button class="btn" onclick="showScreen('leaderboard')">Leaderboard</button>
-      <button class="btn" onclick="showScreen('settings')">Settings</button>
-    </div>
-    
-    <div style="margin-top:60px;display:flex;gap:32px;flex-wrap:wrap;justify-content:center;">
-      <div class="stat-box" style="width:120px;">
-        <div class="stat-value" style="font-size:20px;">5</div>
-        <div class="stat-label">Worlds</div>
-      </div>
-      <div class="stat-box" style="width:120px;">
-        <div class="stat-value" style="font-size:20px;">7</div>
-        <div class="stat-label">Mini Games</div>
-      </div>
-      <div class="stat-box" style="width:120px;">
-        <div class="stat-value" style="font-size:20px;">AI</div>
-        <div class="stat-label">Powered</div>
-      </div>
-    </div>
-  </div>
-</div>
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
 
-<!-- ==================== PROFILE SCREEN ==================== -->
-<div id="screen-profile" class="screen">
-  <div class="container" style="max-width:600px;margin:0 auto;padding-top:60px;">
-    <div class="card card-glow" style="text-align:center;">
-      <h2 style="font-size:28px;margin-bottom:8px;color:var(--neon-cyan);">Initialize Player</h2>
-      <p style="color:#888;margin-bottom:32px;">NEXUS requires your identity to begin the challenge.</p>
-      
-      <div style="margin-bottom:24px;text-align:left;">
-        <label style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#888;margin-bottom:8px;">Agent Name</label>
-        <input type="text" id="player-name" class="input-field" placeholder="Enter your name" maxlength="20" value="Player 1">
-      </div>
-      
-      <div style="margin-bottom:32px;text-align:left;">
-        <label style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#888;margin-bottom:12px;">Starting Difficulty</label>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;">
-          <button class="diff-btn btn" style="flex:1;" data-diff="easy" onclick="selectDifficulty('easy')">Easy</button>
-          <button class="diff-btn btn" style="flex:1;" data-diff="medium" onclick="selectDifficulty('medium')">Medium</button>
-          <button class="diff-btn btn" style="flex:1;" data-diff="hard" onclick="selectDifficulty('hard')">Hard</button>
-          <button class="diff-btn btn" style="flex:1;" data-diff="expert" onclick="selectDifficulty('expert')">Expert</button>
+<!-- ================= HOME ================= -->
+
+<section id="homeScreen" class="screen active">
+
+    <div class="home-container">
+
+        <div class="brain">🧠</div>
+
+        <h1 class="game-title">MIND MAZE</h1>
+
+        <div class="subtitle">
+            AI BRAIN CHALLENGE
         </div>
-      </div>
-      
-      <button class="btn btn-primary" style="width:100%;" onclick="startGame()">Initialize Neural Link</button>
-      <button class="btn" style="margin-top:12px;width:100%;" onclick="showScreen('landing')">Return to Base</button>
-    </div>
-  </div>
-</div>
 
-<!-- ==================== HOW TO PLAY SCREEN ==================== -->
-<div id="screen-how-to-play" class="screen">
-  <div class="container" style="max-width:800px;margin:0 auto;padding-top:40px;">
-    <h2 style="font-size:32px;text-align:center;margin-bottom:32px;color:var(--neon-cyan);">Mission Briefing</h2>
-    
-    <div class="grid-2">
-      <div class="card">
-        <h3 style="color:var(--neon-cyan);margin-bottom:12px;">Objective</h3>
-        <p style="color:#aaa;line-height:1.6;">Navigate through 5 worlds and complete brain challenges to reach the NEXUS Core and escape the maze.</p>
-      </div>
-      <div class="card">
-        <h3 style="color:var(--neon-green);margin-bottom:12px;">Lives</h3>
-        <p style="color:#aaa;line-height:1.6;">You have 3 lives. Wrong answers cost lives. Lose all lives and you must restart the current world.</p>
-      </div>
-      <div class="card">
-        <h3 style="color:var(--neon-purple);margin-bottom:12px;">Hints</h3>
-        <p style="color:#aaa;line-height:1.6;">Use hints wisely — you have a limited supply. NEXUS will guide you, but reliance weakens your score.</p>
-      </div>
-      <div class="card">
-        <h3 style="color:var(--neon-orange);margin-bottom:12px;">Streaks</h3>
-        <p style="color:#aaa;line-height:1.6;">Consecutive correct answers build your streak multiplier, dramatically increasing your score.</p>
-      </div>
-      <div class="card">
-        <h3 style="color:var(--neon-pink);margin-bottom:12px;">Dynamic Difficulty</h3>
-        <p style="color:#aaa;line-height:1.6;">NEXUS adapts to your performance. Excel and face harder challenges. Struggle and receive assistance.</p>
-      </div>
-      <div class="card">
-        <h3 style="color:var(--neon-cyan);margin-bottom:12px;">Brain Score</h3>
-        <p style="color:#aaa;line-height:1.6;">Your final analysis measures Logic, Memory, Pattern Recognition, Reaction Speed, and Problem Solving.</p>
-      </div>
-    </div>
-    
-    <div style="text-align:center;margin-top:32px;">
-      <button class="btn" onclick="showScreen('landing')">Return to Base</button>
-    </div>
-  </div>
-</div>
+        <p class="description">
+            Train your brain. Beat the maze.
+            Test your memory, logic, attention and reaction speed!
+        </p>
 
-<!-- ==================== SETTINGS SCREEN ==================== -->
-<div id="screen-settings" class="screen">
-  <div class="container" style="max-width:600px;margin:0 auto;padding-top:60px;">
-    <div class="card card-glow">
-      <h2 style="font-size:28px;margin-bottom:24px;color:var(--neon-cyan);text-align:center;">System Settings</h2>
-      
-      <div style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;padding:16px;background:rgba(0,0,0,0.2);border-radius:10px;">
-        <div>
-          <div style="font-weight:600;">Sound Effects</div>
-          <div style="font-size:14px;color:#888;">Enable audio feedback</div>
+        <div class="feature-icons">
+            <div class="feature">🧠 Memory</div>
+            <div class="feature">⚡ Reaction</div>
+            <div class="feature">🔢 Logic</div>
+            <div class="feature">🎯 Attention</div>
+            <div class="feature">🎨 Patterns</div>
         </div>
-        <button class="btn" id="sound-toggle" onclick="toggleSound()" style="padding:8px 16px;font-size:12px;">ON</button>
-      </div>
-      
-      <div style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;padding:16px;background:rgba(0,0,0,0.2);border-radius:10px;">
-        <div>
-          <div style="font-weight:600;">Particle Effects</div>
-          <div style="font-size:14px;color:#888;">Visual celebration effects</div>
+
+        <div class="main-buttons">
+
+            <button class="btn play-btn" onclick="showModes()">
+                ▶ PLAY GAME
+            </button>
+
+            <button class="btn score-btn" onclick="showScreen('highScoreScreen')">
+                🏆 HIGH SCORE
+            </button>
+
+            <button class="btn settings-btn" onclick="showScreen('settingsScreen')">
+                ⚙ SETTINGS
+            </button>
+
         </div>
-        <button class="btn" id="particles-toggle" onclick="toggleParticles()" style="padding:8px 16px;font-size:12px;">ON</button>
-      </div>
-      
-      <div style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;padding:16px;background:rgba(0,0,0,0.2);border-radius:10px;">
-        <div>
-          <div style="font-weight:600;">Reset Progress</div>
-          <div style="font-size:14px;color:#888;">Clear all saved data</div>
+
+    </div>
+
+</section>
+
+<!-- ================= MODE ================= -->
+
+<section id="modeScreen" class="screen">
+
+    <div class="mode-container">
+
+        <h1 class="screen-title">Choose Your Challenge 🧠</h1>
+
+        <p class="screen-subtitle">
+            Pick a mode or try the Mixed Brain Challenge!
+        </p>
+
+        <div class="mode-grid">
+
+            <div class="mode-card main-mode" onclick="startGame('mixed')">
+                <div class="mode-icon">🌟</div>
+                <h3>Mixed Challenge</h3>
+                <p>Random brain challenges</p>
+            </div>
+
+            <div class="mode-card" onclick="startGame('memory')">
+                <div class="mode-icon">🧠</div>
+                <h3>Memory Master</h3>
+                <p>Test your memory</p>
+            </div>
+
+            <div class="mode-card" onclick="startGame('number')">
+                <div class="mode-icon">🔢</div>
+                <h3>Number Ninja</h3>
+                <p>Crack number puzzles</p>
+            </div>
+
+            <div class="mode-card" onclick="startGame('pattern')">
+                <div class="mode-icon">🎨</div>
+                <h3>Pattern Pro</h3>
+                <p>Find the next pattern</p>
+            </div>
+
+            <div class="mode-card" onclick="startGame('reaction')">
+                <div class="mode-icon">⚡</div>
+                <h3>Quick React</h3>
+                <p>React as fast as possible</p>
+            </div>
+
+            <div class="mode-card" onclick="startGame('logic')">
+                <div class="mode-icon">🧩</div>
+                <h3>Logic Lock</h3>
+                <p>Solve logic puzzles</p>
+            </div>
+
+            <div class="mode-card" onclick="startGame('attention')">
+                <div class="mode-icon">🎯</div>
+                <h3>Attention Test</h3>
+                <p>Find the odd object</p>
+            </div>
+
         </div>
-        <button class="btn btn-danger" onclick="resetProgress()" style="padding:8px 16px;font-size:12px;">RESET</button>
-      </div>
-      
-      <button class="btn" style="width:100%;margin-top:16px;" onclick="showScreen('landing')">Return to Base</button>
-    </div>
-  </div>
-</div>
 
-<!-- ==================== MAZE MAP SCREEN ==================== -->
-<div id="screen-maze" class="screen">
-  <div class="container" style="padding-top:20px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
-      <div>
-        <h2 style="font-size:24px;">Maze Progression</h2>
-        <div style="font-size:14px;color:#888;">Navigate the neural labyrinth</div>
-      </div>
-      <div style="display:flex;gap:16px;align-items:center;">
-        <div class="lives-display" id="maze-lives">❤️❤️❤️</div>
-        <div class="stat-box" style="padding:8px 16px;">
-          <div style="font-family:'Orbitron',sans-serif;font-size:18px;color:var(--neon-cyan);" id="maze-score">0</div>
-          <div style="font-size:10px;color:#888;">SCORE</div>
+        <button class="btn back-btn" onclick="showScreen('homeScreen')">
+            ← HOME
+        </button>
+
+    </div>
+
+</section>
+
+<!-- ================= GAME ================= -->
+
+<section id="gameScreen" class="screen">
+
+    <div class="game-wrapper">
+
+        <div class="top-bar">
+
+            <div class="stat">
+                <div class="stat-label">⭐ SCORE</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">❤️ LIVES</div>
+                <div class="stat-value" id="lives">❤️❤️❤️</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">🔥 STREAK</div>
+                <div class="stat-value" id="streak">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">⏱ TIME</div>
+                <div class="stat-value" id="timer">60</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">🎯 ACCURACY</div>
+                <div class="stat-value" id="accuracy">100%</div>
+            </div>
+
         </div>
-      </div>
-    </div>
-    
-    <div id="maze-container" style="display:flex;flex-direction:column;align-items:center;gap:0;padding:20px 0;"></div>
-    
-    <div style="text-align:center;margin-top:24px;">
-      <button class="btn" onclick="showScreen('achievements')">Achievements</button>
-      <button class="btn" onclick="showScreen('landing')" style="margin-left:12px;">Main Menu</button>
-    </div>
-  </div>
-</div>
 
-<!-- ==================== CHALLENGE SCREEN ==================== -->
-<div id="screen-challenge" class="screen">
-  <div class="container" style="padding-top:20px;max-width:800px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-      <div id="challenge-world-badge" class="world-indicator world-1">World 1 – Brain Awakening</div>
-      <div style="display:flex;gap:16px;align-items:center;">
-        <div class="lives-display" id="challenge-lives">❤️❤️❤️</div>
-        <div class="timer-display" id="challenge-timer">30</div>
-      </div>
-    </div>
-    
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-      <div style="display:flex;gap:12px;align-items:center;">
-        <div style="font-size:14px;color:#888;">Score: <span id="challenge-score" style="color:var(--neon-cyan);font-family:'Orbitron',sans-serif;">0</span></div>
-        <div style="font-size:14px;color:#888;">Streak: <span id="challenge-streak" style="color:var(--neon-orange);font-family:'Orbitron',sans-serif;">0</span> 🔥</div>
-      </div>
-      <div style="display:flex;gap:12px;align-items:center;">
-        <div class="difficulty-badge diff-easy" id="challenge-difficulty">Easy</div>
-        <button class="hint-btn" id="hint-btn" onclick="useHint()">💡 Hint (<span id="hints-left">3</span>)</button>
-        <button class="btn" style="padding:6px 12px;font-size:11px;" onclick="pauseGame()">⏸️</button>
-      </div>
-    </div>
-    
-    <div id="nexus-dialog" style="margin-bottom:20px;display:none;">
-      <div class="nexus-message" id="nexus-text"></div>
-    </div>
-    
-    <div id="challenge-content" class="card card-glow" style="min-height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;"></div>
-  </div>
-</div>
+        <div class="progress-area">
 
-<!-- ==================== ACHIEVEMENTS SCREEN ==================== -->
-<div id="screen-achievements" class="screen">
-  <div class="container" style="padding-top:40px;max-width:900px;">
-    <h2 style="font-size:32px;text-align:center;margin-bottom:8px;color:var(--neon-cyan);">Achievements</h2>
-    <p style="text-align:center;color:#888;margin-bottom:32px;">Prove your worth to NEXUS</p>
-    
-    <div class="grid-3" id="achievements-grid"></div>
-    
-    <div style="text-align:center;margin-top:32px;">
-      <button class="btn" onclick="showScreen('maze')">Back to Maze</button>
-    </div>
-  </div>
-</div>
+            <div class="progress-info">
+                <span id="challengeType">Challenge</span>
+                <span id="challengeCount">1 / 20</span>
+            </div>
 
-<!-- ==================== ANALYTICS SCREEN ==================== -->
-<div id="screen-analytics" class="screen">
-  <div class="container" style="padding-top:40px;max-width:1000px;">
-    <h2 style="font-size:32px;text-align:center;margin-bottom:8px;color:var(--neon-cyan);">Neural Analytics</h2>
-    <p style="text-align:center;color:#888;margin-bottom:32px;">Data-driven performance analysis</p>
-    
-    <div class="grid-2">
-      <div class="card">
-        <h3 style="margin-bottom:16px;text-align:center;">Skill Radar</h3>
-        <div class="radar-container">
-          <canvas id="radar-chart" width="300" height="300"></canvas>
+            <div class="progress-bg">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
         </div>
-      </div>
-      
-      <div class="card">
-        <h3 style="margin-bottom:16px;">Performance Metrics</h3>
-        <div style="display:flex;flex-direction:column;gap:16px;">
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-              <span style="color:#888;">Logic</span>
-              <span id="analytics-logic" style="font-family:'Orbitron',sans-serif;">0%</span>
+
+        <div class="question-card">
+
+            <div class="challenge-type" id="typeBadge">
+                🧠 BRAIN CHALLENGE
             </div>
-            <div class="progress-bar"><div class="progress-fill" id="bar-logic" style="width:0%"></div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-              <span style="color:#888;">Memory</span>
-              <span id="analytics-memory" style="font-family:'Orbitron',sans-serif;">0%</span>
+
+            <div id="challengeContainer">
+                <!-- Dynamic challenge -->
             </div>
-            <div class="progress-bar"><div class="progress-fill" id="bar-memory" style="width:0%"></div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-              <span style="color:#888;">Pattern Recognition</span>
-              <span id="analytics-pattern" style="font-family:'Orbitron',sans-serif;">0%</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="bar-pattern" style="width:0%"></div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-              <span style="color:#888;">Reaction Speed</span>
-              <span id="analytics-reaction" style="font-family:'Orbitron',sans-serif;">0%</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="bar-reaction" style="width:0%"></div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-              <span style="color:#888;">Problem Solving</span>
-              <span id="analytics-problem" style="font-family:'Orbitron',sans-serif;">0%</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="bar-problem" style="width:0%"></div></div>
-          </div>
+
+            <div id="feedback" class="feedback"></div>
+
         </div>
-      </div>
-    </div>
-    
-    <div class="grid-3" style="margin-top:24px;">
-      <div class="card" style="text-align:center;">
-        <div class="stat-value" id="analytics-total-score">0</div>
-        <div class="stat-label">Total Score</div>
-      </div>
-      <div class="card" style="text-align:center;">
-        <div class="stat-value" id="analytics-accuracy">0%</div>
-        <div class="stat-label">Accuracy</div>
-      </div>
-      <div class="card" style="text-align:center;">
-        <div class="stat-value" id="analytics-best-streak">0</div>
-        <div class="stat-label">Best Streak</div>
-      </div>
-      <div class="card" style="text-align:center;">
-        <div class="stat-value" id="analytics-avg-time">0ms</div>
-        <div class="stat-label">Avg Response</div>
-      </div>
-      <div class="card" style="text-align:center;">
-        <div class="stat-value" id="analytics-questions">0</div>
-        <div class="stat-label">Questions</div>
-      </div>
-      <div class="card" style="text-align:center;">
-        <div class="stat-value" id="analytics-rank">Rookie</div>
-        <div class="stat-label">Current Rank</div>
-      </div>
-    </div>
-    
-    <div class="card" style="margin-top:24px;">
-      <h3 style="margin-bottom:12px;">Performance Timeline</h3>
-      <div class="performance-timeline" id="performance-timeline"></div>
-    </div>
-    
-    <div class="card" style="margin-top:24px;">
-      <h3 style="margin-bottom:12px;color:var(--neon-purple);">AI Performance Profile</h3>
-      <div id="ai-profile-content" style="line-height:1.8;color:#aaa;"></div>
-    </div>
-    
-    <div style="text-align:center;margin-top:32px;">
-      <button class="btn" onclick="showScreen('maze')">Back to Maze</button>
-      <button class="btn btn-primary" onclick="showScreen('final-score')" style="margin-left:12px;">View Final Score</button>
-    </div>
-  </div>
-</div>
 
-<!-- ==================== LEADERBOARD SCREEN ==================== -->
-<div id="screen-leaderboard" class="screen">
-  <div class="container" style="padding-top:40px;max-width:900px;">
-    <h2 style="font-size:32px;text-align:center;margin-bottom:8px;color:var(--neon-cyan);">Global Leaderboard</h2>
-    <p style="text-align:center;color:#888;margin-bottom:32px;">Top neural agents ranked by brain power</p>
-    
-    <div class="card" style="padding:0;overflow:hidden;">
-      <div style="display:grid;grid-template-columns:60px 1fr 100px 100px 100px 120px;padding:16px;background:rgba(0,0,0,0.3);font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#888;font-weight:600;">
-        <div>Rank</div>
-        <div>Agent</div>
-        <div style="text-align:center;">Score</div>
-        <div style="text-align:center;">Accuracy</div>
-        <div style="text-align:center;">Streak</div>
-        <div style="text-align:center;">Rank</div>
-      </div>
-      <div id="leaderboard-list"></div>
     </div>
-    
-    <div style="text-align:center;margin-top:32px;">
-      <button class="btn" onclick="showScreen('landing')">Return to Base</button>
-    </div>
-  </div>
-</div>
 
-<!-- ==================== FINAL SCORE SCREEN ==================== -->
-<div id="screen-final-score" class="screen">
-  <div class="container" style="max-width:700px;margin:0 auto;padding-top:40px;text-align:center;">
-    <h2 style="font-size:28px;margin-bottom:8px;color:var(--neon-cyan);">Neural Analysis Complete</h2>
-    <p style="color:#888;margin-bottom:32px;">NEXUS has evaluated your cognitive performance</p>
-    
-    <div class="final-score-ring" style="margin-bottom:32px;">
-      <div>
-        <div style="font-family:'Orbitron',sans-serif;font-size:48px;font-weight:900;color:var(--neon-cyan);" id="final-brain-score">0</div>
-        <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#888;">Brain Power</div>
-      </div>
-    </div>
-    
-    <div style="font-family:'Orbitron',sans-serif;font-size:24px;color:var(--neon-purple);margin-bottom:32px;" id="final-rank-title">Brain Rookie</div>
-    
-    <div class="grid-2" style="margin-bottom:32px;">
-      <div class="card" style="text-align:left;">
-        <h3 style="margin-bottom:16px;font-size:16px;">Skill Breakdown</h3>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:14px;">
-              <span style="color:#888;">Logic</span>
-              <span id="final-logic">0</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="final-bar-logic" style="width:0%"></div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:14px;">
-              <span style="color:#888;">Memory</span>
-              <span id="final-memory">0</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="final-bar-memory" style="width:0%"></div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:14px;">
-              <span style="color:#888;">Pattern</span>
-              <span id="final-pattern">0</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="final-bar-pattern" style="width:0%"></div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:14px;">
-              <span style="color:#888;">Reaction</span>
-              <span id="final-reaction">0</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="final-bar-reaction" style="width:0%"></div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:14px;">
-              <span style="color:#888;">Problem Solving</span>
-              <span id="final-problem">0</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="final-bar-problem" style="width:0%"></div></div>
-          </div>
+</section>
+
+<!-- ================= GAME OVER ================= -->
+
+<section id="gameOverScreen" class="screen">
+
+    <div class="gameover-card">
+
+        <div class="celebration">🎉🧠🎊</div>
+
+        <h1>GAME OVER!</h1>
+
+        <p>Your Brain Challenge is Complete!</p>
+
+        <div class="final-score" id="finalScore">
+            0
         </div>
-      </div>
-      
-      <div class="card" style="text-align:left;">
-        <h3 style="margin-bottom:16px;font-size:16px;">Session Stats</h3>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
-            <span style="color:#888;">Total Score</span>
-            <span id="final-total-score" style="font-family:'Orbitron',sans-serif;color:var(--neon-cyan);">0</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
-            <span style="color:#888;">Accuracy</span>
-            <span id="final-accuracy" style="font-family:'Orbitron',sans-serif;color:var(--neon-green);">0%</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
-            <span style="color:#888;">Best Streak</span>
-            <span id="final-best-streak" style="font-family:'Orbitron',sans-serif;color:var(--neon-orange);">0</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
-            <span style="color:#888;">Avg Response</span>
-            <span id="final-avg-time" style="font-family:'Orbitron',sans-serif;color:var(--neon-purple);">0ms</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
-            <span style="color:#888;">Questions</span>
-            <span id="final-questions" style="font-family:'Orbitron',sans-serif;">0</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;">
-            <span style="color:#888;">Achievements</span>
-            <span id="final-achievements" style="font-family:'Orbitron',sans-serif;color:var(--neon-cyan);">0/6</span>
-          </div>
+
+        <div id="newHighScore" style="display:none;color:#ffd43b;font-weight:bold;font-size:20px;">
+            🏆 NEW HIGH SCORE!
         </div>
-      </div>
-    </div>
-    
-    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="restartGame()">Play Again</button>
-      <button class="btn" onclick="showScreen('analytics')">Deep Analytics</button>
-      <button class="btn" onclick="showScreen('leaderboard')">Leaderboard</button>
-      <button class="btn" onclick="showScreen('landing')">Main Menu</button>
-    </div>
-  </div>
-</div>
 
-<!-- ==================== PAUSE MODAL ==================== -->
-<div id="pause-modal" class="modal-overlay">
-  <div class="modal-content">
-    <h2 style="font-size:24px;margin-bottom:16px;color:var(--neon-cyan);">Simulation Paused</h2>
-    <p style="color:#888;margin-bottom:24px;">Neural link suspended. Resume when ready.</p>
-    <button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="resumeGame()">Resume</button>
-    <button class="btn" style="width:100%;margin-bottom:12px;" onclick="showScreen('maze');closeModal('pause-modal')">Maze Map</button>
-    <button class="btn btn-danger" style="width:100%;" onclick="restartGame();closeModal('pause-modal')">Restart</button>
-  </div>
-</div>
+        <div class="results-grid">
 
-<!-- ==================== GAME OVER MODAL ==================== -->
-<div id="gameover-modal" class="modal-overlay">
-  <div class="modal-content">
-    <h2 style="font-size:24px;margin-bottom:16px;color:var(--neon-red);">Neural Link Severed</h2>
-    <p style="color:#888;margin-bottom:24px;">You have lost all lives. NEXUS requires you to restart this world.</p>
-    <button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="retryWorld();closeModal('gameover-modal')">Retry World</button>
-    <button class="btn" style="width:100%;" onclick="showScreen('landing');closeModal('gameover-modal')">Main Menu</button>
-  </div>
-</div>
+            <div class="result">
+                <span>🏆 HIGH SCORE</span>
+                <strong id="finalHighScore">0</strong>
+            </div>
+
+            <div class="result">
+                <span>🧠 CHALLENGES</span>
+                <strong id="finalChallenges">0</strong>
+            </div>
+
+            <div class="result">
+                <span>🎯 ACCURACY</span>
+                <strong id="finalAccuracy">0%</strong>
+            </div>
+
+            <div class="result">
+                <span>⚡ BEST REACTION</span>
+                <strong id="finalReaction">--</strong>
+            </div>
+
+            <div class="result">
+                <span>🔥 BEST STREAK</span>
+                <strong id="finalStreak">0</strong>
+            </div>
+
+        </div>
+
+        <button class="btn play-btn" onclick="playAgain()">
+            🔄 PLAY AGAIN
+        </button>
+
+        <button class="btn score-btn" onclick="showScreen('highScoreScreen')">
+            🏆 HIGH SCORES
+        </button>
+
+        <button class="btn settings-btn" onclick="showScreen('homeScreen')">
+            🏠 HOME
+        </button>
+
+    </div>
+
+</section>
+
+<!-- ================= HIGH SCORE ================= -->
+
+<section id="highScoreScreen" class="screen">
+
+    <div class="panel">
+
+        <div class="trophy">🏆</div>
+
+        <h1>HIGH SCORE</h1>
+
+        <div class="high-number" id="highScoreDisplay">
+            0
+        </div>
+
+        <p>Become the ultimate Mind Master!</p>
+
+        <button class="btn play-btn" onclick="showModes()">
+            ▶ PLAY
+        </button>
+
+        <button class="btn back-btn" onclick="showScreen('homeScreen')">
+            ← HOME
+        </button>
+
+    </div>
+
+</section>
+
+<!-- ================= SETTINGS ================= -->
+
+<section id="settingsScreen" class="screen">
+
+    <div class="panel">
+
+        <h1 class="screen-title">⚙ SETTINGS</h1>
+
+        <div class="settings-row">
+            <span>🔊 Sound Effects</span>
+            <button class="toggle active" id="soundToggle" onclick="toggleSound()"></button>
+        </div>
+
+        <div class="settings-row">
+            <span>🎵 Music</span>
+            <button class="toggle active" id="musicToggle" onclick="toggleMusic()"></button>
+        </div>
+
+        <div class="settings-row">
+            <span>✨ Animations</span>
+            <button class="toggle active" id="animationToggle" onclick="toggleAnimations()"></button>
+        </div>
+
+        <button class="btn back-btn" onclick="showScreen('homeScreen')">
+            ← HOME
+        </button>
+
+    </div>
+
+</section>
 
 <script>
-// ==================== GAME STATE ====================
-const GameState = {
-  playerName: 'Player 1',
-  difficulty: 'easy',
-  lives: 3,
-  maxLives: 3,
-  score: 0,
-  hints: 3,
-  streak: 0,
-  bestStreak: 0,
-  xp: 0,
-  accuracy: { correct: 0, total: 0 },
-  bestReactionTime: Infinity,
-  reactionTimes: [],
-  currentWorld: 0,
-  currentLevel: 0,
-  worldsCompleted: [],
-  achievements: {},
-  soundEnabled: true,
-  particlesEnabled: true,
-  timer: null,
-  timeLeft: 30,
-  isPaused: false,
-  challengeActive: false,
-  stats: { logic: [], memory: [], pattern: [], reaction: [], problem: [] },
-  timeline: [],
-  gameStartTime: 0,
-  currentChallengeType: '',
-  currentChallengeData: null,
-  levelMistakes: 0,
-  challengeStartTime: 0
-};
 
-const WORLDS = [
-  { name: 'Brain Awakening', color: 'world-1', icon: '🧠', levels: ['number', 'logic', 'oddone'] },
-  { name: 'Logic Labyrinth', color: 'world-2', icon: '🔵', levels: ['logic', 'pattern', 'number'] },
-  { name: 'Memory Vault', color: 'world-3', icon: '💾', levels: ['memory', 'memory', 'code'] },
-  { name: 'Pattern Dimension', color: 'world-4', icon: '🔷', levels: ['pattern', 'pattern', 'oddone'] },
-  { name: 'NEXUS Core', color: 'world-5', icon: '🔴', levels: ['reaction', 'code', 'logic'] }
-];
+/* =====================================================
+   MIND MAZE GAME
+===================================================== */
 
-const ACHIEVEMENTS = [
-  { id: 'perfect', name: 'Perfect Mind', desc: 'Complete a level without mistakes', icon: '🧠' },
-  { id: 'speed', name: 'Speed Demon', desc: 'Reaction time under 300ms', icon: '⚡' },
-  { id: 'streak', name: 'Streak Master', desc: 'Reach a 5+ answer streak', icon: '🔥' },
-  { id: 'codebreaker', name: 'Code Breaker', desc: 'Solve a code challenge', icon: '🔐' },
-  { id: 'memory', name: 'Memory Master', desc: 'Complete hard memory challenge', icon: '👁️' },
-  { id: 'nexus', name: 'NEXUS Master', desc: 'Complete the entire maze', icon: '🏆' }
-];
+/* ================= VARIABLES ================= */
 
-const NEXUS_MESSAGES = {
-  welcome: [
-    "Welcome to the MIND MAZE, human. I am NEXUS. Your cognitive abilities will be tested.",
-    "You have entered my domain. Prove your intelligence or remain trapped forever.",
-    "Neural link established. Let us see what your brain is capable of."
-  ],
-  correct: [
-    "Correct. Your synapses are firing efficiently.",
-    "Impressive. You are adapting to my challenges.",
-    "Accurate. Your pattern recognition is improving.",
-    "Well done. You are getting closer to the NEXUS Core."
-  ],
-  wrong: [
-    "Incorrect. Try another approach.",
-    "That was not the optimal solution.",
-    "Your reasoning contains an error. Analyze again.",
-    "Interesting choice, human. But not the correct one."
-  ],
-  hint: [
-    "Let me assist you. Focus on the underlying pattern.",
-    "Consider the relationship between the elements.",
-    "Look for symmetry or sequence rules.",
-    "Break the problem into smaller components."
-  ],
-  streak: [
-    "Your consistency is remarkable. The streak continues.",
-    "Excellent momentum. Your brain is warming up.",
-    "You are in the zone. Maintain this focus."
-  ],
-  worldComplete: [
-    "World cleared. Your neural pathways are strengthening.",
-    "Sector complete. Proceed to the next challenge.",
-    "Impressive progress. The maze recognizes your skill."
-  ],
-  final: [
-    "You have reached the NEXUS Core. Your journey is complete... for now.",
-    "The maze has been conquered. You have proven your cognitive superiority.",
-    "NEXUS acknowledges your intelligence. You are free to go."
-  ]
-};
+let currentScreen = "homeScreen";
 
-const LEADERBOARD = [
-  { name: 'NeonDrift', score: 8750, accuracy: 92, streak: 12, rank: 'NEXUS Master' },
-  { name: 'Synapse', score: 7200, accuracy: 85, streak: 9, rank: 'Mind Strategist' },
-  { name: 'Cortex', score: 6400, accuracy: 78, streak: 7, rank: 'Logic Master' },
-  { name: 'NeuralX', score: 5100, accuracy: 72, streak: 5, rank: 'Puzzle Solver' },
-  { name: 'Quantum', score: 3800, accuracy: 65, streak: 4, rank: 'Brain Rookie' }
-];
+let score = 0;
+let lives = 3;
+let streak = 0;
+let bestStreak = 0;
 
-// ==================== UTILITY FUNCTIONS ====================
-function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let correctAnswers = 0;
+let totalAnswers = 0;
+
+let gameTime = 60;
+let timerInterval = null;
+
+let challengeNumber = 0;
+let maxChallenges = 20;
+
+let gameMode = "mixed";
+let currentChallenge = null;
+
+let reactionStart = 0;
+let bestReaction = null;
+
+let soundEnabled = true;
+let musicEnabled = true;
+let animationsEnabled = true;
+
+let answered = false;
+
+/* ================= SCREEN ================= */
+
 function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-' + id).classList.add('active');
-  window.scrollTo(0, 0);
-  if (id === 'achievements') renderAchievements();
-  if (id === 'analytics') renderAnalytics();
-  if (id === 'leaderboard') renderLeaderboard();
-  if (id === 'maze') renderMaze();
-  if (id === 'final-score') renderFinalScore();
-}
-function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-function openModal(id) { document.getElementById(id).classList.add('active'); }
 
-function speakNexus(text, type) {
-  const dialog = document.getElementById('nexus-dialog');
-  const el = document.getElementById('nexus-text');
-  if (!dialog || !el) return;
-  el.textContent = text;
-  dialog.style.display = 'block';
-  if (type === 'correct') el.style.borderLeftColor = 'var(--neon-green)';
-  else if (type === 'wrong') el.style.borderLeftColor = 'var(--neon-red)';
-  else if (type === 'hint') el.style.borderLeftColor = 'var(--neon-purple)';
-  else el.style.borderLeftColor = 'var(--neon-cyan)';
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    currentScreen = id;
+
+    if (id === "highScoreScreen") {
+        updateHighScoreDisplay();
+    }
 }
 
-function spawnParticles(x, y, color) {
-  if (!GameState.particlesEnabled) return;
-  for (let i = 0; i < 12; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    p.style.left = x + 'px';
-    p.style.top = y + 'px';
-    p.style.background = color || 'var(--neon-cyan)';
-    p.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
-    p.style.animation = `particleFloat ${0.5 + Math.random()}s ease-out forwards`;
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 1500);
-  }
+/* ================= PARTICLES ================= */
+
+function createParticles() {
+
+    const container = document.getElementById("particles");
+
+    for (let i = 0; i < 35; i++) {
+
+        const p = document.createElement("div");
+
+        p.className = "particle";
+
+        p.style.left = Math.random() * 100 + "%";
+        p.style.animationDuration = (5 + Math.random() * 8) + "s";
+        p.style.animationDelay = Math.random() * 7 + "s";
+
+        container.appendChild(p);
+    }
 }
 
-function getDifficultyMultiplier() {
-  const m = { easy: 1, medium: 1.5, hard: 2, expert: 3 };
-  return m[GameState.difficulty] || 1;
+createParticles();
+
+/* ================= HIGH SCORE ================= */
+
+function getHighScore() {
+
+    return Number(localStorage.getItem("mindMazeHighScore")) || 0;
 }
 
-function getTimeLimit() {
-  const base = { easy: 45, medium: 35, hard: 25, expert: 18 };
-  let t = base[GameState.difficulty] || 30;
-  if (GameState.streak >= 5) t = Math.max(10, t - 5);
-  return t;
+function saveHighScore() {
+
+    const oldScore = getHighScore();
+
+    if (score > oldScore) {
+
+        localStorage.setItem(
+            "mindMazeHighScore",
+            score
+        );
+
+        return true;
+    }
+
+    return false;
 }
 
-function updateDifficulty() {
-  const acc = GameState.accuracy.total > 0 ? GameState.accuracy.correct / GameState.accuracy.total : 0;
-  if (acc > 0.85 && GameState.streak >= 3) {
-    if (GameState.difficulty === 'easy') GameState.difficulty = 'medium';
-    else if (GameState.difficulty === 'medium') GameState.difficulty = 'hard';
-  } else if (acc < 0.5 && GameState.difficulty !== 'easy') {
-    GameState.difficulty = 'easy';
-  }
+function updateHighScoreDisplay() {
+
+    document.getElementById("highScoreDisplay").textContent =
+        getHighScore();
 }
 
-function getRankTitle() {
-  const s = GameState.score;
-  if (s >= 8000) return '👑 NEXUS Master';
-  if (s >= 6000) return '⚡ Mind Strategist';
-  if (s >= 4000) return '🧠 Logic Master';
-  if (s >= 2000) return '🧩 Puzzle Solver';
-  return '🌱 Brain Rookie';
+/* ================= GAME START ================= */
+
+function showModes() {
+
+    showScreen("modeScreen");
 }
 
-function saveProgress() {
-  const data = {
-    playerName: GameState.playerName,
-    score: GameState.score,
-    xp: GameState.xp,
-    currentWorld: GameState.currentWorld,
-    currentLevel: GameState.currentLevel,
-    worldsCompleted: GameState.worldsCompleted,
-    achievements: GameState.achievements,
-    stats: GameState.stats,
-    bestStreak: GameState.bestStreak,
-    bestReactionTime: GameState.bestReactionTime,
-    timeline: GameState.timeline
-  };
-  localStorage.setItem('mindmaze_progress', JSON.stringify(data));
+function startGame(mode) {
+
+    gameMode = mode;
+
+    score = 0;
+    lives = 3;
+    streak = 0;
+    bestStreak = 0;
+
+    correctAnswers = 0;
+    totalAnswers = 0;
+
+    challengeNumber = 0;
+
+    gameTime = 60;
+
+    bestReaction = null;
+
+    answered = false;
+
+    document.getElementById("score").textContent = "0";
+    document.getElementById("lives").textContent = "❤️❤️❤️";
+    document.getElementById("streak").textContent = "0";
+    document.getElementById("timer").textContent = "60";
+    document.getElementById("accuracy").textContent = "100%";
+
+    showScreen("gameScreen");
+
+    startTimer();
+
+    nextChallenge();
 }
 
-function loadProgress() {
-  const data = localStorage.getItem('mindmaze_progress');
-  if (data) {
-    const parsed = JSON.parse(data);
-    Object.assign(GameState, parsed);
-  }
+/* ================= TIMER ================= */
+
+function startTimer() {
+
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+
+        gameTime--;
+
+        const timerElement =
+            document.getElementById("timer");
+
+        timerElement.textContent = gameTime;
+
+        if (gameTime <= 10) {
+            timerElement.classList.add("timer-danger");
+        }
+
+        if (gameTime <= 0) {
+
+            clearInterval(timerInterval);
+
+            endGame();
+        }
+
+    }, 1000);
 }
 
-// ==================== SCREEN FUNCTIONS ====================
-function selectDifficulty(diff) {
-  GameState.difficulty = diff;
-  document.querySelectorAll('.diff-btn').forEach(b => {
-    b.style.borderColor = b.dataset.diff === diff ? 'var(--neon-cyan)' : 'var(--neon-cyan)';
-    b.style.background = b.dataset.diff === diff ? 'rgba(0,240,255,0.15)' : 'transparent';
-  });
+/* ================= NEXT CHALLENGE ================= */
+
+function nextChallenge() {
+
+    if (lives <= 0) {
+        endGame();
+        return;
+    }
+
+    if (challengeNumber >= maxChallenges) {
+        endGame();
+        return;
+    }
+
+    answered = false;
+
+    challengeNumber++;
+
+    document.getElementById("challengeCount").textContent =
+        `${challengeNumber} / ${maxChallenges}`;
+
+    document.getElementById("progressBar").style.width =
+        ((challengeNumber - 1) / maxChallenges * 100) + "%";
+
+    let type = gameMode;
+
+    if (gameMode === "mixed") {
+
+        const types = [
+            "memory",
+            "number",
+            "pattern",
+            "reaction",
+            "logic",
+            "attention"
+        ];
+
+        type = types[
+            Math.floor(Math.random() * types.length)
+        ];
+    }
+
+    currentChallenge = type;
+
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("feedback").className = "feedback";
+
+    switch (type) {
+
+        case "memory":
+            createMemoryChallenge();
+            break;
+
+        case "number":
+            createNumberChallenge();
+            break;
+
+        case "pattern":
+            createPatternChallenge();
+            break;
+
+        case "reaction":
+            createReactionChallenge();
+            break;
+
+        case "logic":
+            createLogicChallenge();
+            break;
+
+        case "attention":
+            createAttentionChallenge();
+            break;
+    }
 }
 
-function startGame() {
-  const name = document.getElementById('player-name').value.trim();
-  if (name) GameState.playerName = name;
-  GameState.lives = 3;
-  GameState.score = 0;
-  GameState.hints = 3;
-  GameState.streak = 0;
-  GameState.bestStreak = 0;
-  GameState.xp = 0;
-  GameState.accuracy = { correct: 0, total: 0 };
-  GameState.reactionTimes = [];
-  GameState.currentWorld = 0;
-  GameState.currentLevel = 0;
-  GameState.worldsCompleted = [];
-  GameState.achievements = {};
-  GameState.stats = { logic: [], memory: [], pattern: [], reaction: [], problem: [] };
-  GameState.timeline = [];
-  GameState.gameStartTime = Date.now();
-  GameState.levelMistakes = 0;
-  saveProgress();
-  showScreen('maze');
-  renderMaze();
-  setTimeout(() => startChallenge(), 500);
+/* ================= UPDATE STATS ================= */
+
+function updateStats() {
+
+    document.getElementById("score").textContent = score;
+
+    let hearts = "";
+
+    for (let i = 0; i < lives; i++) {
+        hearts += "❤️";
+    }
+
+    for (let i = lives; i < 3; i++) {
+        hearts += "🖤";
+    }
+
+    document.getElementById("lives").textContent = hearts;
+
+    document.getElementById("streak").textContent = streak;
+
+    const accuracy =
+        totalAnswers === 0
+        ? 100
+        : Math.round((correctAnswers / totalAnswers) * 100);
+
+    document.getElementById("accuracy").textContent =
+        accuracy + "%";
 }
 
-function restartGame() {
-  showScreen('profile');
+/* ================= ANSWER ================= */
+
+function answerQuestion(isCorrect, points = 10) {
+
+    if (answered) return;
+
+    answered = true;
+
+    totalAnswers++;
+
+    if (isCorrect) {
+
+        correctAnswers++;
+
+        streak++;
+
+        if (streak > bestStreak) {
+            bestStreak = streak;
+        }
+
+        let bonus = 0;
+
+        if (streak >= 3) {
+            bonus += 5;
+        }
+
+        if (streak >= 5) {
+            bonus += 5;
+        }
+
+        const totalPoints = points + bonus;
+
+        score += totalPoints;
+
+        showFloatingScore(
+            "+" + totalPoints
+        );
+
+        showFeedback(
+            `🎉 CORRECT! +${totalPoints}`,
+            true
+        );
+
+        playSound("correct");
+
+    } else {
+
+        lives--;
+
+        streak = 0;
+
+        showFeedback(
+            "❌ WRONG! -1 LIFE",
+            false
+        );
+
+        playSound("wrong");
+    }
+
+    updateStats();
+
+    setTimeout(() => {
+
+        if (lives <= 0) {
+            endGame();
+        } else {
+            nextChallenge();
+        }
+
+    }, 900);
 }
+
+/* ================= FEEDBACK ================= */
+
+function showFeedback(text, correct) {
+
+    const feedback =
+        document.getElementById("feedback");
+
+    feedback.textContent = text;
+
+    feedback.className =
+        correct
+        ? "feedback correct"
+        : "feedback wrong";
+}
+
+/* ================= FLOAT SCORE ================= */
+
+function showFloatingScore(text) {
+
+    const el = document.createElement("div");
+
+    el.className = "floating-score";
+
+    el.textContent = text;
+
+    document.body.appendChild(el);
+
+    setTimeout(() => {
+        el.remove();
+    }, 900);
+}
+
+/* =====================================================
+   MEMORY CHALLENGE
+===================================================== */
+
+function createMemoryChallenge() {
+
+    document.getElementById("typeBadge").textContent =
+        "🧠 MEMORY MASTER";
+
+    const container =
+        document.getElementById("challengeContainer");
+
+    const emojis = [
+        "🍎","🚀","⭐","🐱",
+        "🌈","🎸","🍕","🦋"
+    ];
+
+    const selected = [];
+
+    while (selected.length < 4) {
+
+        const item =
+            emojis[Math.floor(Math.random() * emojis.length)];
+
+        if (!selected.includes(item)) {
+            selected.push(item);
+        }
+    }
+
+    const correctIndex =
+        Math.floor(Math.random() * selected.length);
+
+    container.innerHTML = `
+        <div class="question">
+            Remember the objects!
+        </div>
+
+        <div class="memory-items">
+            ${selected.map((item, i) => `
+                <div class="memory-item">${item}</div>
+            `).join("")}
+        </div>
+
+        <p style="color:#c9c0df">
+            Memorize them... 👀
+        </p>
+    `;
+
+    setTimeout(() => {
+
+        if (answered) return;
+
+        const remembered =
+            selected[correctIndex];
+
+        const options = [
+            remembered,
+            emojis[Math.floor(Math.random() * emojis.length)],
+            emojis[Math.floor(Math.random() * emojis.length)],
+            emojis[Math.floor(Math.random() * emojis.length)]
+        ];
+
+        const unique = [...new Set(options)];
+
+        while (unique.length < 4) {
+
+            const extra =
+                emojis[Math.floor(Math.random() * emojis.length)];
+
+            if (!unique.includes(extra)) {
+                unique.push(extra);
+            }
+        }
+
+        unique.sort(() => Math.random() - 0.5);
+
+        container.innerHTML = `
+            <div class="question">
+                Which object was at position ${correctIndex + 1}?
+            </div>
+
+            <div class="options">
+                ${unique.map(item => `
+                    <button class="option"
+                    onclick="answerQuestion('${item}' === '${remembered}', 10)">
+                        ${item}
+                    </button>
+                `).join("")}
+            </div>
+        `;
+
+    }, 1800);
+}
+
+/* =====================================================
+   NUMBER CHALLENGE
+===================================================== */
+
+function createNumberChallenge() {
+
+    document.getElementById("typeBadge").textContent =
+        "🔢 NUMBER NINJA";
+
+    const container =
+        document.getElementById("challengeContainer");
+
+    const patterns = [
+
+        () => {
+            const start = Math.floor(Math.random() * 10) + 1;
+            const step = Math.floor(Math.random() * 5) + 2;
+
+            const answer = start + step * 4;
+
+            return {
+                q: `${start}, ${start + step}, ${start + step*2}, ${start + step*3}, ?`,
+                a: answer
+            };
+        },
+
+        () => {
+            const start = Math.floor(Math.random() * 5) + 2;
+
+            const answer = start * 16;
+
+            return {
+                q: `${start}, ${start*2}, ${start*4}, ${start*8}, ?`,
+                a: answer
+            };
+        },
+
+        () => {
+            const start = Math.floor(Math.random() * 10) + 1;
+
+            const answer = start + 10;
+
+            return {
+                q: `${start}, ${start+2}, ${start+4}, ${start+6}, ${start+8}, ?`,
+                a: answer
+            };
+        }
+
+    ];
+
+    const problem =
+        patterns[Math.floor(Math.random() * patterns.length)]();
+
+    const options = [
+        problem.a,
+        problem.a + 2,
+        problem.a - 3,
+        problem.a + 5
+    ];
+
+    options.sort(() => Math.random() - 0.5);
+
+    container.innerHTML = `
+
+        <div class="question">
+            What comes next?
+        </div>
+
+        <div class="logic-box">
+            ${problem.q}
+        </div>
+
+        <br>
+
+        <div class="options">
+            ${options.map(num => `
+                <button class="option"
+                onclick="answerQuestion(${num === problem.a}, 10)">
+                    ${num}
+                </button>
+            `).join("")}
+        </div>
+    `;
+}
+
+/* =====================================================
+   PATTERN CHALLENGE
+===================================================== */
+
+function createPatternChallenge() {
+
+    document.getElementById("typeBadge").textContent =
+        "🎨 PATTERN PRO";
+
+    const container =
+        document.getElementById("challengeContainer");
+
+    const patterns = [
+
+        {
+            sequence: ["🔴","🔵","🔴","🔵","🔴"],
+            answer: "🔵",
+            options: ["🔵","🟢","🟡","🟣"]
+        },
+
+        {
+            sequence: ["⭐","🌙","⭐","🌙","⭐"],
+            answer: "🌙",
+            options: ["🌙","☀️","❤️","🍀"]
+        },
+
+        {
+            sequence: ["🟢","🟢","🟡","🟢","🟢","🟡"],
+            answer: "🟢",
+            options: ["🟢","🔵","🟣","🔴"]
+        },
+
+        {
+            sequence: ["⬆️","➡️","⬇️","⬅️","⬆️"],
+            answer: "➡️",
+            options: ["➡️","⬇️","⬅️","⬆️"]
+        }
+
+    ];
+
+    const pattern =
+        patterns[Math.floor(Math.random() * patterns.length)];
+
+    container.innerHTML = `
+
+        <div class="question">
+            Find the next pattern!
+        </div>
+
+        <div class="pattern">
+
+            ${pattern.sequence.map(shape => `
+                <div class="pattern-shape">
+                    ${shape}
+                </div>
+            `).join("")}
+
+            <div class="pattern-shape">❓</div>
+
+        </div>
+
+        <div class="options">
+
+            ${pattern.options.map(option => `
+                <button class="option"
+                onclick="answerQuestion('${option}' === '${pattern.answer}', 10)">
+                    ${option}
+                </button>
+            `).join("")}
+
+        </div>
+    `;
+}
+
+/* =====================================================
+   REACTION CHALLENGE
+===================================================== */
+
+function createReactionChallenge() {
+
+    document.getElementById("typeBadge").textContent =
+        "⚡ QUICK REACT";
+
+    const container =
+        document.getElementById("challengeContainer");
+
+    container.innerHTML = `
+
+        <div class="question">
+            CLICK THE ⭐ AS FAST AS YOU CAN!
+        </div>
+
+        <div class="reaction-area" id="reactionArea">
+
+            <button
+                class="reaction-target"
+                id="reactionTarget"
+                style="
+                    left:${10 + Math.random()*75}%;
+                    top:${10 + Math.random()*65}%;
+                    background:#ffd43b;
+                "
+                onclick="reactionClicked()">
+                ⭐
+            </button>
+
+        </div>
+    `;
+
+    reactionStart = performance.now();
+}
+
+function reactionClicked() {
+
+    if (answered) return;
+
+    const reactionTime =
+        (performance.now() - reactionStart) / 1000;
+
+    if (
+        bestReaction === null ||
+        reactionTime < bestReaction
+    ) {
+        bestReaction = reactionTime;
+    }
+
+    let points = 10;
+
+    if (reactionTime < 1) {
+        points = 20;
+    } else if (reactionTime < 2) {
+        points = 15;
+    }
+
+    answerQuestion(true, points);
+}
+
+/* =====================================================
+   LOGIC CHALLENGE
+===================================================== */
+
+function createLogicChallenge() {
+
+    document.getElementById("typeBadge").textContent =
+        "🧩 LOGIC LOCK";
+
+    const container =
+        document.getElementById("challengeContainer");
+
+    const questions = [
+
+        {
+            q: "A farmer has 3 chickens. Each chicken lays 1 egg per day. How many eggs in 3 days?",
+            a: "9",
+            options: ["3","6","9","12"]
+        },
+
+        {
+            q: "If 5 cats have 20 legs, how many legs do 2 cats have?",
+            a: "8",
+            options: ["4","6","8","10"]
+        },
+
+        {
+            q: "You have 10 apples and give 3 away. How many are left?",
+            a: "7",
+            options: ["5","6","7","8"]
+        },
+
+        {
+            q: "Which is heavier: 1 kg of feathers or 1 kg of iron?",
+            a: "Same",
+            options: ["Feathers","Iron","Same","Cannot tell"]
+        }
+
+    ];
+
+    const problem =
+        questions[
+            Math.floor(Math.random() * questions.length)
+        ];
+
+    container.innerHTML = `
+
+        <div class="question">
+            Solve the puzzle 🧠
+        </div>
+
+        <div class="logic-box">
+            ${problem.q}
+        </div>
+
+        <br>
+
+        <div class="options">
+
+            ${problem.options.map(option => `
+                <button class="option"
+                onclick="answerQuestion('${option}' === '${problem.a}', 10)">
+                    ${option}
+                </button>
+            `).join("")}
+
+        </div>
+    `;
+}
+
+/* =====================================================
+   ATTENTION CHALLENGE
+===================================================== */
+
+function createAttentionChallenge() {
+
+    document.getElementById("typeBadge").textContent =
+        "🎯 ATTENTION TEST";
+
+    const container =
+        document.getElementById("challengeContainer");
+
+    const gridSize = 4;
+
+    const normal = "🔵";
+    const different = "🟢";
+
+    const correctIndex =
+        Math.floor(Math.random() * (gridSize * gridSize));
+
+    let cells = "";
+
+    for (let i = 0; i < gridSize * gridSize; i++) {
+
+        const icon =
+            i === correctIndex
+            ? different
+            : normal;
+
+        cells += `
+            <button
+                class="attention-cell"
+                onclick="answerAttention(${i === correctIndex})">
+                ${icon}
+            </button>
+        `;
+    }
+
+    container.innerHTML = `
+
+        <div class="question">
+            FIND THE DIFFERENT ONE! 👀
+        </div>
+
+        <div
+            class="attention-grid"
+            style="
+                grid-template-columns:repeat(${gridSize},1fr);
+            "
+        >
+            ${cells}
+        </div>
+
+    `;
+}
+
+function answerAttention(correct) {
+
+    answerQuestion(correct, 10);
+}
+
+/* ================= END GAME ================= */
+
+function endGame() {
+
+    clearInterval(timerInterval);
+
+    document
+        .getElementById("timer")
+        .classList.remove("timer-danger");
+
+    const isNewHighScore =
+        saveHighScore();
+
+    document.getElementById("finalScore").textContent =
+        score;
+
+    document.getElementById("finalHighScore").textContent =
+        getHighScore();
+
+    document.getElementById("finalChallenges").textContent =
+        Math.max(0, challengeNumber - (lives <= 0 ? 0 : 0));
+
+    const accuracy =
+        totalAnswers === 0
+        ? 0
+        : Math.round(
+            correctAnswers / totalAnswers * 100
+        );
+
+    document.getElementById("finalAccuracy").textContent =
+        accuracy + "%";
+
+    document.getElementById("finalReaction").textContent =
+        bestReaction === null
+        ? "--"
+        : bestReaction.toFixed(2) + " sec";
+
+    document.getElementById("finalStreak").textContent =
+        bestStreak;
+
+    document.getElementById("newHighScore").style.display =
+        isNewHighScore ? "block" : "none";
+
+    showScreen("gameOverScreen");
+
+    if (isNewHighScore) {
+        createConfetti();
+        playSound("win");
+    }
+}
+
+/* ================= PLAY AGAIN ================= */
+
+function playAgain() {
+
+    showModes();
+}
+
+/* ================= CONFETTI ================= */
+
+function createConfetti() {
+
+    const emojis = [
+        "🎉",
+        "⭐",
+        "✨",
+        "🎊",
+        "🧠",
+        "💜",
+        "💛"
+    ];
+
+    for (let i = 0; i < 60; i++) {
+
+        const c = document.createElement("div");
+
+        c.className = "confetti";
+
+        c.textContent =
+            emojis[Math.floor(Math.random() * emojis.length)];
+
+        c.style.left =
+            Math.random() * 100 + "%";
+
+        c.style.animationDelay =
+            Math.random() * 1.5 + "s";
+
+        c.style.fontSize =
+            (12 + Math.random() * 20) + "px";
+
+        document.body.appendChild(c);
+
+        setTimeout(() => {
+            c.remove();
+        }, 4500);
+    }
+}
+
+/* =====================================================
+   SOUND SYSTEM
+===================================================== */
+
+let audioContext = null;
+
+function getAudioContext() {
+
+    if (!audioContext) {
+        audioContext =
+            new (window.AudioContext ||
+            window.webkitAudioContext)();
+    }
+
+    return audioContext;
+}
+
+function playSound(type) {
+
+    if (!soundEnabled) return;
+
+    try {
+
+        const ctx = getAudioContext();
+
+        const oscillator =
+            ctx.createOscillator();
+
+        const gain =
+            ctx.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === "correct") {
+
+            oscillator.frequency.value = 700;
+
+        } else if (type === "wrong") {
+
+            oscillator.frequency.value = 180;
+
+        } else {
+
+            oscillator.frequency.value = 900;
+        }
+
+        oscillator.type = "sine";
+
+        gain.gain.setValueAtTime(
+            0.08,
+            ctx.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            ctx.currentTime + 0.2
+        );
+
+        oscillator.start();
+
+        oscillator.stop(
+            ctx.currentTime + 0.2
+        );
+
+    } catch (error) {
+        console.log("Audio unavailable");
+    }
+}
+
+/* ================= SETTINGS ================= */
 
 function toggleSound() {
-  GameState.soundEnabled = !GameState.soundEnabled;
-  document.getElementById('sound-toggle').textContent = GameState.soundEnabled ? 'ON' : 'OFF';
+
+    soundEnabled = !soundEnabled;
+
+    document
+        .getElementById("soundToggle")
+        .classList.toggle("active", soundEnabled);
+
+    localStorage.setItem(
+        "mindMazeSound",
+        soundEnabled
+    );
 }
 
-function toggleParticles() {
-  GameState.particlesEnabled = !GameState.particlesEnabled;
-  document.getElementById('particles-toggle').textContent = GameState.particlesEnabled ? 'ON' : 'OFF';
+function toggleMusic() {
+
+    musicEnabled = !musicEnabled;
+
+    document
+        .getElementById("musicToggle")
+        .classList.toggle("active", musicEnabled);
+
+    localStorage.setItem(
+        "mindMazeMusic",
+        musicEnabled
+    );
 }
 
-function resetProgress() {
-  localStorage.removeItem('mindmaze_progress');
-  alert('All progress has been reset.');
+function toggleAnimations() {
+
+    animationsEnabled = !animationsEnabled;
+
+    document
+        .getElementById("animationToggle")
+        .classList.toggle(
+            "active",
+            animationsEnabled
+        );
+
+    document.body.style.setProperty(
+        "--animation-state",
+        animationsEnabled ? "1" : "0"
+    );
+
+    localStorage.setItem(
+        "mindMazeAnimations",
+        animationsEnabled
+    );
 }
 
-// ==================== MAZE RENDERING ====================
-function renderMaze() {
-  const container = document.get
+/* ================= LOAD SETTINGS ================= */
+
+function loadSettings() {
+
+    const savedSound =
+        localStorage.getItem("mindMazeSound");
+
+    const savedMusic =
+        localStorage.getItem("mindMazeMusic");
+
+    const savedAnimations =
+        localStorage.getItem("mindMazeAnimations");
+
+    if (savedSound !== null) {
+        soundEnabled = savedSound === "true";
+    }
+
+    if (savedMusic !== null) {
+        musicEnabled = savedMusic === "true";
+    }
+
+    if (savedAnimations !== null) {
+        animationsEnabled =
+            savedAnimations === "true";
+    }
+
+    document
+        .getElementById("soundToggle")
+        .classList.toggle(
+            "active",
+            soundEnabled
+        );
+
+    document
+        .getElementById("musicToggle")
+        .classList.toggle(
+            "active",
+            musicEnabled
+        );
+
+    document
+        .getElementById("animationToggle")
+        .classList.toggle(
+            "active",
+            animationsEnabled
+        );
+}
+
+loadSettings();
+
+/* ================= KEYBOARD SUPPORT ================= */
+
+document.addEventListener("keydown", function(event) {
+
+    if (
+        event.key === "Escape" &&
+        currentScreen === "gameScreen"
+    ) {
+
+        if (
+            confirm("Leave the current game?")
+        ) {
+
+            clearInterval(timerInterval);
+
+            showScreen("homeScreen");
+        }
+    }
+
+});
+
+/* ================= INITIAL ================= */
+
+updateHighScoreDisplay();
+
+</script>
+
+</body>
+</html>
